@@ -124,7 +124,7 @@ export function usePermissions() {
           issue = err?.code === 3 ? 'Location timed out — try again' : 'Location unavailable';
         }
       } else if (code === 'NotAllowedError' || code === 'SecurityError' || code === 'PermissionDeniedError') next = 'denied';
-      else if (code === 'NotFoundError' || code === 'OverconstrainedError' || code === 'DevicesNotFoundError') { next = 'prompt'; issue = `No ${thing} detected`; }
+      else if (code === 'NotFoundError' || code === 'OverconstrainedError' || code === 'DevicesNotFoundError') { next = 'prompt'; issue = `No ${thing} found`; }
       else if (code === 'NotReadableError' || code === 'AbortError') { next = 'prompt'; issue = `${thing[0].toUpperCase()}${thing.slice(1)} is busy in another app`; }
       else { next = 'prompt'; issue = 'Something went wrong — try again'; }
     }

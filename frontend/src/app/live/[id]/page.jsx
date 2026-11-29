@@ -1074,14 +1074,14 @@ export default function LiveRoomPage({ params }) {
             className="max-w-sm bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm px-5 py-3 rounded-2xl shadow-2xl transition-all text-center"
           >
             {cameraIssue === 'busy'
-              ? 'Camera is in use by another app. Close it, then tap to retry.'
+              ? 'Camera/mic is in use by another app. Close it, then tap Retry Camera / Mic.'
               : cameraIssue === 'missing'
-              ? 'No camera found. Connect one, then tap to retry.'
+              ? 'No camera found. Connect one, then tap Retry Camera / Mic.'
               : cameraIssue === 'unsupported'
               ? 'This browser does not support camera access.'
               : cameraIssue === 'play'
               ? 'Tap to start the camera preview'
-              : 'Camera access required. Please tap to enable camera'}
+              : 'Camera/mic blocked in browser/site settings. Allow access, then tap Retry Camera / Mic.'}
             {cameraDetail && cameraIssue !== 'play' && <span className="block mt-1 font-mono text-[11px] font-semibold text-black/70 break-words">{cameraDetail}</span>}
           </button>
         </div>

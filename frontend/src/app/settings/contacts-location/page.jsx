@@ -230,7 +230,7 @@ function ContactsLocationInner() {
             : s === 'granted'
               ? 'Allowed'
               : s === 'denied'
-                ? (name === 'geolocation' ? 'Blocked — enable in browser/site settings' : 'Blocked in browser settings')
+                ? 'Blocked in browser/site settings'
                 : s === 'unsupported'
                   ? permIssues[name] || 'Not supported here'
                   : permIssues[name] || (s ? 'Not asked yet' : 'Checking…');

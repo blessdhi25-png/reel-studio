@@ -17,7 +17,7 @@ import { shouldIgnoreSwipe } from '@/lib/swipeGuards';
 //
 // Real neighbouring routes can't be rendered side by side (each tab is its own Next route), so the peek is
 // a labelled underlay rather than a live preview of the next screen.
-const LOCK_PX = 12;
+const LOCK_PX = 14;
 const COMMIT = 0.3;
 const OUT_MS = 180;
 const IN_MS = 280;

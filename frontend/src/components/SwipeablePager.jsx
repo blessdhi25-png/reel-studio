@@ -15,7 +15,7 @@ import { shouldIgnoreSwipe } from '@/lib/swipeGuards';
 // - `touch-action: pan-y` hands vertical scrolling to the browser, so feeds and lists inside a page keep
 //   scrolling normally; only a clearly horizontal drag (≥ 8px, mostly sideways) takes over.
 // - Drags that start in inputs, sliders, [data-no-swipe] regions or horizontal scrollers are left alone.
-const LOCK_PX = 8;
+const LOCK_PX = 14;
 const SNAP_MS = 300;
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
