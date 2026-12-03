@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFeedSync } from '../../hooks/useFeedSync';
+import SyncIndicator from '../../components/SyncIndicator';
 import { api } from '../../lib/api';
 import { LoadingSpinner } from '../../components/LoadingScreen';
 
@@ -194,13 +196,23 @@ export default function FriendsPage() {
 
   useEffect(() => {
     const stored = localStorage.getItem('user');
-    if (stored) setMe(JSON.parse(stored));
+    try {
+      if (stored) setMe(JSON.parse(stored));
+    } catch {
+      // corrupt cached profile: treat as signed-out rather than crashing the page
+    }
   }, []);
 
-  useEffect(() => {
-    if (!me) return;
-    setLoading(true);
-    Promise.all([
+  const [syncedAt, setSyncedAt] = useState(null);
+  const [syncing, setSyncing] = useState(false);
+  const firstLoadRef = useRef(true);
+
+  // Loads friends/activity data. `silent` refreshes swap the data in place — no loading blocker, no scroll
+  // reset — and are used by the periodic sync below.
+  const loadAll = useCallback((silent = false) => {
+    if (!me) return Promise.resolve();
+    if (silent) setSyncing(true); else setLoading(true);
+    return Promise.all([
       api.getFollowing(me.id).catch(() => []),
       api.getFollowers(me.id).catch(() => []),
       api.getSuggestedUsers(12).catch(() => []),
@@ -211,13 +223,20 @@ export default function FriendsPage() {
       setSuggested(sug);
       setFollowingFeed(feed.videos || []);
       setLoading(false);
+      setSyncing(false);
+      setSyncedAt(Date.now());
 
       const traySampleIds = following.slice(0, 20).map((u) => u.id);
       if (traySampleIds.length) {
         api.getOnlineStatus(traySampleIds).then((r) => setOnlineIds(new Set(r.onlineIds))).catch(() => {});
       }
-    });
+    }).catch(() => { setLoading(false); setSyncing(false); });
   }, [me]);
+
+  useEffect(() => { loadAll(false); }, [loadAll]);
+
+  // Every 60s while the tab is visible and online (and on focus / coming back online).
+  useFeedSync({ enabled: !!me && !loading, check: () => loadAll(true), intervalMs: 60000 });
 
   const followingIdSet = useMemo(() => new Set(followingList.map((u) => u.id)), [followingList]);
   const mutualFriends = useMemo(
@@ -262,13 +281,14 @@ export default function FriendsPage() {
         <div className="lg:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="font-extrabold tracking-tight text-lg uppercase text-black dark:text-white">Friends &amp; Activity Hub</h1>
+            <SyncIndicator at={syncedAt} syncing={syncing} className="mt-1" />
             <div className="bg-neutral-100 border border-neutral-200 dark:bg-zinc-900 dark:border-zinc-800 rounded-xl p-1 flex gap-1 w-fit mt-4">
               {TABS.map((t) => (
                 <button
                   key={t.value}
                   onClick={() => setTab(t.value)}
-                  className={`font-mono text-[11px] uppercase tracking-widest px-3 py-1.5 rounded-lg transition-colors ${
-                    tab === t.value ? 'bg-amber-500 text-black font-bold' : 'font-semibold text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white'
+                  className={`font-sans text-xs uppercase tracking-wider px-3 py-2 rounded-lg transition-colors ${
+                    tab === t.value ? 'bg-amber-500 text-black font-extrabold' : 'font-bold text-zinc-900 dark:text-zinc-100 hover:text-black dark:hover:text-white'
                   }`}
                 >
                   {t.label}
@@ -383,8 +403,8 @@ export default function FriendsPage() {
             className="bg-neutral-100 border border-neutral-200 dark:bg-zinc-800/50 dark:border-zinc-700/60 p-4 rounded-2xl flex items-center justify-between hover:border-neutral-300 dark:hover:border-zinc-600 transition-colors"
           >
             <div>
-              <p className="font-body text-sm font-extrabold text-black dark:text-white">Find people</p>
-              <p className="font-mono text-[10px] font-semibold text-neutral-800 dark:text-neutral-200 uppercase tracking-widest mt-0.5">
+              <p className="font-body text-base font-extrabold text-zinc-900 dark:text-white">Find people</p>
+              <p className="font-sans text-xs font-bold text-zinc-700 dark:text-zinc-200 uppercase tracking-wide mt-0.5">
                 Search creators &amp; captions
               </p>
             </div>

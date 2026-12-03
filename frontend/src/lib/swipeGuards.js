@@ -4,6 +4,10 @@
 function startsInHorizontalScroller(el) {
   for (let node = el; node && node !== document.body; node = node.parentElement) {
     if (node.scrollWidth > node.clientWidth + 4) {
+      // A full-screen scroll container IS the page (overflow-y:auto makes overflow-x compute to auto as well).
+      // If anything inside it is a few px too wide, treating it as a horizontal scroller would silently
+      // disable page swiping for every touch on the screen.
+      if (node.clientWidth >= window.innerWidth * 0.95 && node.clientHeight >= window.innerHeight * 0.6) continue;
       const ox = getComputedStyle(node).overflowX;
       if (ox === 'auto' || ox === 'scroll') return true;
     }

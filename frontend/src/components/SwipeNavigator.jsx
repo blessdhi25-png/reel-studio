@@ -105,7 +105,7 @@ export default function SwipeNavigator() {
       const dy = t.clientY - s.y;
       if (!s.locked) {
         if (Math.abs(dx) < LOCK_PX && Math.abs(dy) < LOCK_PX) return;
-        if (Math.abs(dx) <= Math.abs(dy)) { s = null; return; } // vertical wins: a scroll, not a page swipe
+        if (Math.abs(dx) <= Math.abs(dy) + 12) { s = null; return; } // vertical (or diagonal) wins: a scroll, not a page swipe
         s.locked = true;
         const under = getUnderlay();
         el.style.position = 'relative';
@@ -135,7 +135,7 @@ export default function SwipeNavigator() {
       const el = page();
       if (!el) return;
       const v = st.dx / Math.max(1, Date.now() - st.at);
-      const go = st.target && (Math.abs(st.dx) > st.w * COMMIT || (Math.abs(v) > 0.5 && Math.abs(st.dx) > 40));
+      const go = st.target && Math.abs(st.dx) > 45 && (Math.abs(st.dx) > st.w * COMMIT || Math.abs(v) > 0.35);
       if (go) {
         const dir = st.dx < 0 ? 'left' : 'right';
         el.style.transition = `transform ${OUT_MS}ms ease-out`;

@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFeedSync } from '../../hooks/useFeedSync';
+import SyncIndicator from '../../components/SyncIndicator';
 import { useRouter } from 'next/navigation';
 import { api } from '../../lib/api';
 import { getSocket } from '../../lib/socket';
@@ -115,6 +117,26 @@ export default function InboxPage() {
   const [dmQuery, setDmQuery] = useState('');
   const [followBusy, setFollowBusy] = useState(null); // actorId currently being toggled
 
+  const [syncedAt, setSyncedAt] = useState(null);
+  const [syncing, setSyncing] = useState(false);
+
+  // Background refresh: replaces the lists in place (no spinner, scroll untouched). Doesn't re-mark as read.
+  const refreshInbox = useCallback(async () => {
+    if (!localStorage.getItem('token')) return;
+    setSyncing(true);
+    try {
+      const [n, c] = await Promise.all([api.getNotifications(), api.getConversations()]);
+      setNotifications(n);
+      setConversations(c);
+      setSyncedAt(Date.now());
+    } catch {
+      // keep what's on screen; the next tick retries
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+  useFeedSync({ enabled: !loading, check: refreshInbox, intervalMs: 60000 });
+
   useEffect(() => {
     if (!localStorage.getItem('token')) {
       router.push('/login');
@@ -133,7 +155,9 @@ export default function InboxPage() {
         // shared with BottomNav and the ChatHub drawer — safe to call even
         // when there's nothing unread.
         markAllNotificationsRead();
+        setSyncedAt(Date.now());
       })
+      .catch(() => {}) // empty lists render; the 60s refresh retries
       .finally(() => setLoading(false));
 
     const socket = getSocket();
@@ -199,6 +223,7 @@ export default function InboxPage() {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-white tracking-tight">Inbox &amp; Activity</h1>
+            <SyncIndicator at={syncedAt} syncing={syncing} className="mt-1 !text-zinc-400" />
             {unreadCount > 0 && (
               <span className="bg-amber-500 text-black font-bold text-xs rounded-full min-w-[22px] h-[22px] px-1.5 flex items-center justify-center">
                 {unreadCount > 99 ? '99+' : unreadCount}

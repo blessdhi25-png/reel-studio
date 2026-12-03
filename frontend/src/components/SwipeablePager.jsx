@@ -65,7 +65,7 @@ export default function SwipeablePager({
     const dy = e.clientY - d.y;
     if (!d.locked) {
       if (Math.abs(dx) < LOCK_PX && Math.abs(dy) < LOCK_PX) return;
-      if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (Math.abs(dx) > Math.abs(dy) + 12) {
         d.locked = 'h';
         try { boxRef.current?.setPointerCapture(e.pointerId); } catch {}
       } else {
@@ -92,7 +92,7 @@ export default function SwipeablePager({
 
     const v = d.dx / Math.max(1, e.timeStamp - d.t); // px per ms
     let target = index;
-    if (!cancelled && (Math.abs(d.dx) > d.w * threshold || (Math.abs(v) > 0.5 && Math.abs(d.dx) > 30))) {
+    if (!cancelled && Math.abs(d.dx) > 45 && (Math.abs(d.dx) > d.w * threshold || Math.abs(v) > 0.35)) {
       target = Math.max(0, Math.min(last, index + (d.dx < 0 ? 1 : -1)));
     }
     setTrack(-target * d.w, true);
